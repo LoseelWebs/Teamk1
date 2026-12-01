@@ -69,9 +69,13 @@ function render(c) {
 
   /* ----- Inicio: seminario, tarjetas, disciplinas, bloque, WFN, novedades ----- */
   const sm = i.seminario || {};
-  const semi = sm.activo && (sm.titulo || safeUrl(sm.foto)) ? `<section class="sec"><div class="w"><article class="ov semi"${rv("rl")}>${ph(fotoDe(sm.foto, fpc))}
-      <div class="ov-t"><span class="eb">${esc(sm.etiqueta)}</span>${sm.titulo ? `<h2 class="h2">${esc(sm.titulo)}</h2>` : ""}${sm.fecha ? `<p class="semi-f">${esc(sm.fecha)}</p>` : ""}${sm.texto ? `<p class="lead">${esc(sm.texto)}</p>` : ""}
-      <div class="row"><a class="btn red" href="${esc(waTxt("Hola, quiero información del " + (sm.etiqueta || "seminario").toLowerCase() + (sm.titulo ? ": " + sm.titulo : "")))}" target="_blank" rel="noopener">${ICW}${esc(sm.boton || "Quiero inscribirme")}</a></div></div></article></div></section>` : "";
+  /* Promoción en Inicio: foto, cartel o video (con o sin texto), justo debajo de la portada */
+  const smF = safeUrl(sm.foto), smV = safeUrl(sm.video), smTxt = sm.titulo || sm.texto || sm.fecha;
+  const smMedia = smV ? `<div class="pr-m"><video autoplay muted loop playsinline preload="metadata"${smF ? ` poster="${esc(abs(smF))}"` : ""} src="${esc(abs(smV))}"></video><button type="button" class="pr-snd" aria-label="Activar sonido" aria-pressed="false"><span>Activar sonido</span></button></div>`
+    : smF ? `<div class="pr-m"><img src="${esc(abs(smF))}" alt="${esc(sm.titulo || sm.etiqueta || "Promoción")}" loading="lazy"></div>` : "";
+  const smBtn = sm.boton ? `<div class="row"><a class="btn red" href="${esc(waTxt("Hola, vi en la página: " + (sm.titulo || sm.etiqueta || "la promoción") + ". Quiero más información."))}" target="_blank" rel="noopener">${ICW}${esc(sm.boton)}</a></div>` : "";
+  const semi = sm.activo && (smMedia || smTxt) ? `<section class="sec promo-sec"><div class="w"><article class="promo${smTxt || smBtn ? "" : " solo"}${smMedia ? "" : " sinm"}"${rv("up")}>${smMedia}
+      ${smTxt || smBtn ? `<div class="pr-t">${sm.etiqueta ? `<span class="eb">${esc(sm.etiqueta)}</span>` : ""}${sm.titulo ? `<h2 class="h2">${esc(sm.titulo)}</h2>` : ""}${sm.fecha ? `<p class="semi-f">${esc(sm.fecha)}</p>` : ""}${sm.texto ? `<p class="lead">${esc(sm.texto)}</p>` : ""}${smBtn}</div>` : ""}</article></div></section>` : "";
 
   const th = i.tarjeta_hoy || {}, tp = i.tarjeta_precio || {}, tc = i.tarjeta_competencias || {}, tu = i.tarjeta_ubicacion || {};
   const quick = `<section class="sec"><div class="w"><div class="quick">
@@ -508,6 +512,7 @@ function show(k, first, anchor) {
   $$(".nav a[data-k],.fmenu a[data-k]").forEach(a => a.classList.toggle("on", a.dataset.k === k));
   $(".hd-wfn") && $(".hd-wfn").classList.toggle("on", k === "wfn");
   if (k === "nosotros") { rotRun(); videoOn(); } else videoOff();
+  promoVid(k === "inicio");
   observe(); fbLoad(); onScroll(); setTimeout(paintRv, 60);
 }
 document.addEventListener("click", e => {
@@ -561,6 +566,10 @@ addEventListener("keydown", e => { if (e.key === "Escape") { $$(".modal:not([hid
 })();
 
 /* ---------- Nosotros: video, palabras y textos que se iluminan ---------- */
+/* ---------- Promoción en Inicio: botón de sonido y pausa al salir ---------- */
+document.addEventListener("click", e => { const b = e.target.closest(".pr-snd"); if (!b) return; const v = b.parentElement.querySelector("video"); if (!v) return;
+  v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); } b.setAttribute("aria-pressed", String(!v.muted)); b.setAttribute("aria-label", v.muted ? "Activar sonido" : "Quitar sonido"); b.querySelector("span").textContent = v.muted ? "Activar sonido" : "Quitar sonido"; });
+function promoVid(on) { const v = $("#inicio .pr-m video"); if (!v) return; if (on) { const p = v.play(); p && p.catch(() => {}); } else { v.pause(); v.muted = true; const b = $("#inicio .pr-snd"); if (b) { b.setAttribute("aria-pressed", "false"); b.querySelector("span").textContent = "Activar sonido"; } } }
 function videoOn() { const v = $("#nosotros video"); if (!v) return; if (!v.src && v.dataset.src) v.src = v.dataset.src; const p = v.play(); p && p.catch(() => {}); }
 function videoOff() { const v = $("#nosotros video"); v && !v.paused && v.pause(); }
 function initReveal() { $$(".reveal").forEach(r => { r.innerHTML = r.textContent.split(" ").map(w => `<span>${esc(w)}</span>`).join(" "); }); paintRv(); }

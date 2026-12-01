@@ -6,7 +6,7 @@
 window.SITIO_DEF = {
   inicio: {
     foto_fondo: "img/fondo-academia.jpg", foto_fondo_cel: "img/fondo-academia-cel.jpg", destacados: [], publicaciones: [],
-    seminario: { activo: false, etiqueta: "Seminario", titulo: "", fecha: "", texto: "", foto: "", boton: "Quiero inscribirme" },
+    seminario: { activo: false, etiqueta: "", titulo: "", fecha: "", texto: "", foto: "", video: "", boton: "" },
     disciplinas_eyebrow: "Qué entrenamos", disciplinas_titulo: "Cuatro disciplinas, un mismo equipo",
     bloque: { eyebrow: "La academia", titulo: "Entrena con peleadores que compiten",
       texto: "Clases de Kickboxing, K-1, Muay Thai y MMA para niños, novatos y avanzados. Empiezas desde cero y avanzas a tu ritmo, con coaches que suben al ring y preparan a sus alumnos para torneos.",

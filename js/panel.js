@@ -54,10 +54,13 @@ const SCHEMA = [
      I("inicio.foto_fondo", "Foto de fondo en PC", { folder: "portada", help: "Horizontal. Las letras van a la izquierda: conviene que la persona quede del lado derecho. Si la dejas vacía se usa la foto de la jaula." }),
      I("inicio.foto_fondo_cel", "Foto de fondo en celular", { folder: "portada", help: "Vertical. Si la dejas vacía se usa la de PC." }),
      T("inicio.boton1", "Texto del botón de WhatsApp (al final del inicio)") ] },
-   { l: "Seminario o evento", fields: [ { t: "bool", k: "inicio.seminario.activo", l: "Mostrar en Inicio (desactívalo cuando no haya seminario)" },
-     { t: "row", fields: [T("inicio.seminario.etiqueta", "Tipo", { ph: "Seminario" }), T("inicio.seminario.titulo", "Título", { ph: "Seminario de Muay Thai" })] },
-     T("inicio.seminario.fecha", "Fecha y hora (texto)", { ph: "Sábado 22 de noviembre · 10:00 a. m." }), A("inicio.seminario.texto", "Descripción"),
-     I("inicio.seminario.foto", "Foto o cartel del seminario", { folder: "seminarios" }), T("inicio.seminario.boton", "Texto del botón", { help: "El botón abre WhatsApp con un mensaje sobre el seminario." }) ] },
+   { l: "Promoción en Inicio (foto, video o aviso)", fields: [ { t: "help", l: "Aparece justo debajo de la foto de portada. Sirve para una promoción, un seminario, un aviso o un cartel. Basta con subir una foto o un video; el texto es opcional." },
+     { t: "bool", k: "inicio.seminario.activo", l: "Mostrar en Inicio" },
+     { t: "row", fields: [T("inicio.seminario.etiqueta", "Etiqueta (opcional)", { ph: "Promoción" }), T("inicio.seminario.titulo", "Título (opcional)", { ph: "Inscripción gratis en diciembre" })] },
+     T("inicio.seminario.fecha", "Fecha o vigencia (opcional)", { ph: "Válido hasta el 31 de diciembre" }), A("inicio.seminario.texto", "Descripción (opcional)"),
+     I("inicio.seminario.foto", "Foto o cartel", { folder: "promociones", help: "Se ve completa, sin recortar. Si también subes video, esta foto se muestra mientras carga." }),
+     { t: "video", k: "inicio.seminario.video", l: "Video (opcional)", help: "Si subes un video se muestra en lugar de la foto. Empieza sin sonido y tiene un botón para activarlo. Usa MP4 corto." },
+     T("inicio.seminario.boton", "Texto del botón (opcional)", { ph: "Quiero información", help: "El botón abre WhatsApp. Déjalo vacío si no quieres botón." }) ] },
    { l: "Franja que se mueve", fields: [ Ls("inicio.franja", "Palabras", "text", { add: "Agregar palabra" }) ] },
    { l: "Disciplinas en Inicio", fields: [ { t: "help", l: "Las fotos y nombres salen de la pestaña Clases." }, { t: "row", fields: [T("inicio.disciplinas_eyebrow", "Etiqueta chica"), T("inicio.disciplinas_titulo", "Título")] } ] },
    { l: "Bloque con foto de fondo", fields: [ { t: "row", fields: [T("inicio.bloque.eyebrow", "Etiqueta chica"), T("inicio.bloque.titulo", "Título")] }, A("inicio.bloque.texto", "Texto"),
@@ -352,7 +355,7 @@ function renderResumen() {
     <div class="ev"><span class="k">WFN Combat League</span><h3>${esc(nombre)}</h3><p>${esc(cuando)}</p>
       ${pv.length ? `<p>${hechas} de ${pv.length} peleas con resultado</p><div class="prog"><i style="width:${pv.length ? Math.round(hechas / pv.length * 100) : 0}%"></i></div>` : ""}
       <div class="acts2"><button type="button" class="btn pri" data-tab="envivo">Marcar resultados en vivo</button><button type="button" class="btn" data-tab="combates">Editar cartelera</button></div></div>
-    <div class="quick">${sw("inicio.seminario.activo", "Seminario en Inicio", "Muestra u oculta la tarjeta del seminario")}${sw("cartelera.proximamente", "Pantalla «Muy pronto» en WFN", "Cuando aún no hay cartelera")}${sw("liga.ocultar_ediciones", "Ocultar ediciones anteriores", "En la sección WFN")}</div>
+    <div class="quick">${sw("inicio.seminario.activo", "Promoción en Inicio", "Foto, video o aviso debajo de la portada")}${sw("cartelera.proximamente", "Pantalla «Muy pronto» en WFN", "Cuando aún no hay cartelera")}${sw("liga.ocultar_ediciones", "Ocultar ediciones anteriores", "En la sección WFN")}</div>
     <p class="lbl">Todas las secciones</p>
     <div class="tiles">${NAV.flatMap(n => n[1]).filter(id => id !== "resumen").map(id => `<button type="button" class="tile" style="--g:${CC(id)}" data-tab="${id}">${ico(id)}<b>${esc(SEC(id).tab)}</b><small>${esc(SEC(id).help || "")}</small></button>`).join("")}</div></div>`;
 }
@@ -485,9 +488,17 @@ form.addEventListener("input", e => {
   if (t.dataset.days) { const p = t.dataset.days; set(DRAFT, p, [...form.querySelectorAll(`[data-days="${p}"]:checked`)].map(x => +x.value)); }
   else if (t.dataset.num) { set(DRAFT, t.dataset.p, Number(t.value)); const o = t.parentElement.querySelector("output"); if (o) o.textContent = t.value + (t.dataset.unit || ""); }
   else if (t.dataset.p) set(DRAFT, t.dataset.p, t.dataset.bool !== undefined ? t.checked : t.value);
+  if (t.dataset.bool !== undefined) avisoBool(t);
   refreshBar();
 });
-form.addEventListener("change", e => { const t = e.target; if (t.dataset.video) subirVideo(t); else if (t.dataset.img) subir(t); else if (t.tagName === "SELECT" && t.dataset.p) { set(DRAFT, t.dataset.p, t.value); refreshBar(); } });
+/* avisos al prender interruptores que necesitan algo más para verse */
+function avisoBool(t) {
+  if (!t.checked) return;
+  const sm = get(DRAFT, "inicio.seminario") || {};
+  if (t.dataset.p === "inicio.seminario.activo" && !sm.foto && !sm.video && !sm.titulo && !sm.texto) toast("Sube una foto o un video en Inicio › «Promoción en Inicio» para que aparezca en la página.");
+  if (t.dataset.p === "cartelera.proximamente") toast("Al guardar, la sección WFN mostrará «Muy pronto» en lugar de la cartelera.");
+}
+form.addEventListener("change", e => { const t = e.target; if (t.dataset.bool !== undefined && t.dataset.p) { if (get(DRAFT, t.dataset.p) !== t.checked) { set(DRAFT, t.dataset.p, t.checked); avisoBool(t); } refreshBar(); return; } if (t.dataset.video) subirVideo(t); else if (t.dataset.img) subir(t); else if (t.tagName === "SELECT" && t.dataset.p) { set(DRAFT, t.dataset.p, t.value); refreshBar(); } });
 form.addEventListener("click", async e => {
   const c = e.target.closest("[data-clear]"); if (c) { set(DRAFT, c.dataset.clear, ""); renderForm(); refreshBar(); return; }
   if (e.target.closest("[data-tohist]")) { if (confirmar("¿Copiar la cartelera actual al historial?")) pasarAlHistorial(); return; }
