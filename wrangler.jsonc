@@ -1,0 +1,10 @@
+{
+  // Solo si quieres que salga la página 404.html cuando alguien entra a una dirección que no existe.
+  // "name" debe ser igual al nombre de tu Worker en Cloudflare (teamk1).
+  "name": "teamk1",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "404-page"
+  }
+}
