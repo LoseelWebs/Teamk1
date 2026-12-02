@@ -71,7 +71,7 @@ function render(c) {
   const sm = i.seminario || {};
   /* Promoción en Inicio: foto, cartel o video (con o sin texto), justo debajo de la portada */
   const smF = safeUrl(sm.foto), smEmb = videoEmbed(sm.video), smV = smEmb ? "x" : safeUrl(sm.video), smTxt = sm.titulo || sm.texto || sm.fecha;
-  const smMedia = smEmb ? `<div class="pr-m pr-e${smEmb.v ? " vert" : ""}"><iframe src="${esc(smEmb.src)}" title="${esc(sm.titulo || "Video de la promoción")}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
+  const smMedia = smEmb ? `<div class="pr-m pr-e${smEmb.v ? " vert" : ""}"><iframe src="${esc(smEmb.src)}" title="${esc(sm.titulo || "Video de la promoción")}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>${smEmb.url ? `<a class="pr-alt" href="${esc(smEmb.url)}" target="_blank" rel="noopener">¿No se ve? Ver el video en ${smEmb.red}</a>` : ""}</div>`
     : smV && !/\.(mp4|webm|mov|m4v)(\?|#|$)|\/storage\/v1\/object\/|^img\//i.test(smV) ? `<div class="pr-m pr-l">${smF ? `<img src="${esc(abs(smF))}" alt="" loading="lazy">` : ""}<a class="btn red" href="${esc(smV)}" target="_blank" rel="noopener">Ver video</a></div>`
     : smV ? `<div class="pr-m"><video autoplay muted loop playsinline preload="metadata"${smF ? ` poster="${esc(abs(smF))}"` : ""} src="${esc(abs(smV))}"></video><button type="button" class="pr-snd" aria-label="Activar sonido" aria-pressed="false"><span>Activar sonido</span></button></div>`
     : smF ? `<div class="pr-m"><img src="${esc(abs(smF))}" alt="${esc(sm.titulo || sm.etiqueta || "Promoción")}" loading="lazy"></div>` : "";
@@ -130,8 +130,8 @@ function render(c) {
   const grupos = cl.grupos || [];
   const partir = s => { const p = String(s || "").split(/\s+·\s+/); return p.length > 1 ? [p[0], p.slice(1).join(" · ")] : ["", p[0]]; };
   set("#clases .w", `<div class="sh"${rv()}><div><span class="eb">${esc(cl.eyebrow)}</span><h2 class="h2">${esc(cl.titulo)}</h2></div><p class="lead">${esc(cl.texto)}</p></div>
-    <div class="posters">${dis.map((d, x) => `<article class="ov poster"${rv("rl", x * .08)}>${ph(d.foto)}<div class="ov-t"><h3>${esc(d.nombre)}</h3><p>${esc(d.texto)}</p></div></article>`).join("")}</div>
-    ${grupos.length ? `<div class="groups"><div class="sh"${rv()}><div><span class="eb">Grupos</span><h2 class="h2">Elige tu grupo</h2></div><p class="lead">Los grupos se arman por edad y nivel, no por disciplina.</p></div>
+    <div class="posters" id="s-disciplinas">${dis.map((d, x) => `<article class="ov poster"${rv("rl", x * .08)}>${ph(d.foto)}<div class="ov-t"><h3>${esc(d.nombre)}</h3><p>${esc(d.texto)}</p></div></article>`).join("")}</div>
+    ${grupos.length ? `<div class="groups" id="s-grupos"><div class="sh"${rv()}><div><span class="eb">Grupos</span><h2 class="h2">Elige tu grupo</h2></div><p class="lead">Los grupos se arman por edad y nivel, no por disciplina.</p></div>
     <div class="gtab"><div class="ghead"><span>Grupo</span><span>Días</span><span>Horario</span></div>
     ${grupos.map((g, x) => { const [d, t] = partir(g.horario); return `<div class="gr"${rv("", x * .06)}><div class="n"><i>${esc(g.etiqueta)}</i><b>${esc(g.nombre)}</b></div><div class="d">${d ? `<span class="lbl">Días:</span>${esc(d)}` : ""}</div><div class="t">${esc(t)}</div></div>`; }).join("")}</div>
     <p class="gnote">Consulta la tabla completa en <a href="#horarios">Horarios</a>.</p></div>` : ""}`);
@@ -165,8 +165,8 @@ function render(c) {
     ${MG.lista.length ? `<div class="sleg"${rv()}><span><i class="d"></i>Hay clase</span><span><i class="b"></i>Clases que se juntan</span></div>` : ""}`;
   const p = h.precio || {};
   set("#horarios .w", `<div class="sh"${rv()}><div><span class="eb">${esc(h.eyebrow)}</span><h2 class="h2">${esc(h.titulo)}</h2></div><p class="lead">${esc(h.texto)}</p></div>
-    ${grid}<p class="snote">${h.nota_titulo ? `<b>${esc(h.nota_titulo)}</b> ` : ""}${esc(h.nota)}</p>
-    <div class="admit"${rv("up")}><div class="left"><small>${esc(p.etiqueta)}</small><div class="big">${esc(p.monto)}</div></div>
+    ${grid}<p class="snote" id="s-sparring">${h.nota_titulo ? `<b>${esc(h.nota_titulo)}</b> ` : ""}${esc(h.nota)}</p>
+    <div class="admit" id="s-precio"${rv("up")}><div class="left"><small>${esc(p.etiqueta)}</small><div class="big">${esc(p.monto)}</div></div>
     <div><ul>${(p.beneficios || []).map(b => `<li>${esc(b)}</li>`).join("")}</ul><p class="insc"><b>${esc(p.inscripcion_titulo)}</b> ${esc(p.inscripcion)}</p></div>
     <a class="btn lime" href="${esc(L.wa)}" target="_blank" rel="noopener">${ICW}${esc(p.boton)}</a></div>`);
 
@@ -178,19 +178,19 @@ function render(c) {
   const b = e.banda || {};
   set("#equipo .w", `<div class="sh"${rv()}><div><span class="eb">${esc(e.eyebrow)}</span><h2 class="h2">${esc(e.titulo)}</h2></div><p class="lead">${esc(e.texto)}</p></div>
     ${tape}${(e.comparativa || []).length ? `<div class="rowsT"${rv()}>${e.comparativa.map(r => `<div><b>${esc(r.izq)}</b><span>${esc(r.etiqueta)}</span><b>${esc(r.der)}</b></div>`).join("")}</div>` : ""}
-    <div class="sh" style="margin-top:clamp(56px,6vw,90px)"${rv()}><div><span class="eb">${esc(e.uniforme_eyebrow)}</span><h2 class="h2">${esc(e.uniforme_titulo)}</h2></div></div>
+    <div class="sh" id="s-uniforme" style="margin-top:clamp(56px,6vw,90px)"${rv()}><div><span class="eb">${esc(e.uniforme_eyebrow)}</span><h2 class="h2">${esc(e.uniforme_titulo)}</h2></div></div>
     <div class="unibox">${(e.uniforme || []).map((u, j) => `<figure${rv("", j * .1)}>${safeUrl(u.foto) ? `<img src="${esc(safeUrl(u.foto))}" alt="${esc(u.nombre)}" loading="lazy">` : ph("")}<figcaption>${esc(u.nombre)}</figcaption></figure>`).join("")}</div>
-    <div class="band"${rv("up")}><div><span class="eb">${esc(b.eyebrow)}</span><h2 class="h2">${esc(b.titulo)}</h2><p>${esc(b.texto)}</p></div><button class="btn blk" type="button" data-comp>${esc(b.boton)}</button></div>`);
+    <div class="band" id="s-competencias"${rv("up")}><div><span class="eb">${esc(b.eyebrow)}</span><h2 class="h2">${esc(b.titulo)}</h2><p>${esc(b.texto)}</p></div><button class="btn blk" type="button" data-comp>${esc(b.boton)}</button></div>`);
 
   /* ----- Nosotros ----- */
   const o = c.nosotros || {}, vid = safeUrl(o.video);
   set("#nosotros", `<div class="nos-hero${vid ? "" : " nov"}">${vid ? `<video muted loop playsinline preload="none" data-src="${esc(vid)}"${safeUrl(o.video_poster) ? ` poster="${esc(safeUrl(o.video_poster))}"` : ""} aria-hidden="true"></video>` : ""}
     <p class="cap">${esc(o.frase)}</p><div class="rot2" id="rot2">${(o.palabras || []).map(w => `<span>${esc(w)}</span>`).join("")}<span class="oss">${esc(o.final)}</span></div></div>
     <div class="w">
-    <div class="nos-block"><h2 class="h2"${rv()}>Misión</h2><p class="reveal">${esc(o.mision)}</p>
+    <div class="nos-block" id="s-mision"><h2 class="h2"${rv()}>Misión</h2><p class="reveal">${esc(o.mision)}</p>
       <div class="row" style="margin-top:28px"><a class="btn red" href="#horarios">Ver horarios</a><a class="btn out" href="#clases">Clases</a></div></div>
-    <article class="ov wide"${rv("rl")}>${ph(fotoDe(o.foto_vision, dis[2] && dis[2].foto, fpc))}<div class="ov-t"><h2 class="h2">Visión</h2><p class="lead">${esc(o.vision)}</p></div></article>
-    <div class="nos-block"><span class="eb"${rv()}>${esc(o.valores_eyebrow)}</span><h2 class="h2"${rv()}>${esc(o.valores_titulo)}</h2>
+    <article class="ov wide" id="s-vision"${rv("rl")}>${ph(fotoDe(o.foto_vision, dis[2] && dis[2].foto, fpc))}<div class="ov-t"><h2 class="h2">Visión</h2><p class="lead">${esc(o.vision)}</p></div></article>
+    <div class="nos-block" id="s-valores"><span class="eb"${rv()}>${esc(o.valores_eyebrow)}</span><h2 class="h2"${rv()}>${esc(o.valores_titulo)}</h2>
       <div class="vals">${(o.valores || []).map((v, j) => `<div class="val"${rv("", (j % 4) * .08)}><h4>${esc(v.nombre)}</h4><p>${esc(v.texto)}</p></div>`).join("")}</div></div>
     <div class="band"${rv("up")}><h2 class="h2">${esc(o.cta_titulo)}</h2><a class="btn blk" href="${esc(L.wa)}" target="_blank" rel="noopener">${ICW}${esc(o.cta_boton)}</a></div>
     </div>`);
@@ -203,6 +203,7 @@ function render(c) {
 
   /* ----- WFN ----- */
   renderWfn();
+  navSubs(c, L);
 
   /* ----- Competencias (cajón) y WKU ----- */
   const cp = c.competencias || {}, wku = cp.wku || {}, wfn = cp.wfn || {};
@@ -443,11 +444,11 @@ function videoEmbed(u) {
   if ((m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i.exec(u)))
     return { src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1`, v: /shorts\//i.test(u) };
   if (/(facebook|fb)\.(com|watch)\//i.test(u))
-    return { src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false&locale=es_LA`, v: /\/reel\//i.test(u) };
+    return { src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false&locale=es_LA`, v: /\/reel\//i.test(u), url: u, red: "Facebook" };
   if ((m = /instagram\.com\/(?:[^/]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i.exec(u)))
-    return { src: `https://www.instagram.com/reel/${m[1]}/embed/`, v: true };
+    return { src: `https://www.instagram.com/reel/${m[1]}/embed/`, v: true, url: u, red: "Instagram" };
   if ((m = /tiktok\.com\/.*\/video\/(\d+)/i.exec(u)))
-    return { src: `https://www.tiktok.com/player/v1/${m[1]}?rel=0`, v: true };
+    return { src: `https://www.tiktok.com/player/v1/${m[1]}?rel=0`, v: true, url: u, red: "TikTok" };
   if ((m = /drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]+)/i.exec(u)))
     return { src: `https://drive.google.com/file/d/${m[1]}/preview`, v: false };
   if ((m = /vimeo\.com\/(?:video\/)?(\d+)/i.exec(u)))
@@ -525,6 +526,29 @@ function onScroll() {
 addEventListener("scroll", onScroll, { passive: true });
 addEventListener("resize", onScroll);
 
+/* ---------- submenús de la barra de computadora ---------- */
+function navSubs(c, L) {
+  const cl = c.clases || {}, h = c.horarios || {}, p = h.precio || {}, e = c.equipo || {}, o = c.nosotros || {}, k = c.contacto || {}, ca = c.cartelera || {};
+  const hay = id => !!document.getElementById(id);
+  const dis = (cl.disciplinas || []).map(d => d.nombre).filter(Boolean);
+  const SUB = {
+    clases: [["Disciplinas", dis.join(", "), "s-disciplinas"], ["Elige tu grupo", "Por edad y nivel", "s-grupos"]],
+    horarios: [["Semana de entrenamiento", h.titulo ? "Tabla de la semana" : "", ""], [String(h.nota_titulo || "").replace(/:\s*$/, ""), "Clases que se juntan", "s-sparring"], [p.etiqueta || "Mensualidad", p.monto ? p.monto + " al mes" : "", "s-precio"]],
+    equipo: [[e.titulo || "Coaches", "Quiénes dan las clases", ""], [e.uniforme_titulo ? "Uniforme oficial" : "", e.uniforme_titulo || "", "s-uniforme"], ["Competencias", (e.banda || {}).titulo || "", "s-competencias"]],
+    nosotros: [["Misión", "Para qué existe la academia", "s-mision"], ["Visión", "A dónde vamos", "s-vision"], [o.valores_titulo ? "Valores" : "", (o.valores || []).slice(0, 3).map(v => v.nombre).join(", ") + ((o.valores || []).length > 3 ? "…" : ""), "s-valores"]],
+    wfn: [["Próxima función", ca.fecha || "", "w-evento"], ["Cartelera", "Todas las peleas", "w-card"], ["Ediciones anteriores", "Resultados", "w-hist"], ["La liga", "Qué es WFN Combat League", "w-liga"]],
+    contacto: [["Cómo llegar", k.direccion1 || "", "", L.mapa], ["WhatsApp", k.telefono || "", "", L.wa], ["Facebook", "Página de Facebook", "", L.fb]]
+  };
+  $$(".nav .dd[data-dd]").forEach(dd => {
+    const v = dd.dataset.dd;
+    const it = (SUB[v] || []).filter(([t, , a, u]) => t && (u ? u !== "#" : !a || hay(a)));
+    dd.innerHTML = it.length ? `<div class="dd-b">${it.map(([t, d, a, u]) => u
+      ? `<a class="dd-i" href="${esc(u)}" target="_blank" rel="noopener"><span><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ""}</span><i aria-hidden="true">›</i></a>`
+      : `<a class="dd-i" href="#${v}"${a ? ` data-a="${a}"` : ""}><span><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ""}</span><i aria-hidden="true">›</i></a>`).join("")}</div>` : "";
+    dd.parentElement.classList.toggle("has-dd", !!it.length);
+  });
+}
+
 /* ---------- navegación por pestañas ---------- */
 const K = ["inicio", "clases", "horarios", "equipo", "nosotros", "contacto", "wfn"];
 const TIT = { wfn: "WFN Combat League" };
@@ -545,7 +569,7 @@ function show(k, first, anchor) {
 document.addEventListener("click", e => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
   const k = a.getAttribute("href").slice(1);
-  if (K.includes(k)) { e.preventDefault(); if (location.hash !== "#" + k) history.pushState(null, "", "#" + k); show(k); }
+  if (K.includes(k)) { e.preventDefault(); if (location.hash !== "#" + k) history.pushState(null, "", "#" + k); const ni = a.closest(".ni"); if (ni) { ni.classList.add("off"); a.blur(); } const sb = a.dataset.a; if (sb && !document.getElementById(k).hidden) { const t = document.getElementById(sb); t && t.scrollIntoView({ behavior: "smooth" }); } else show(k, false, sb); }
   else if (/^w-/.test(k)) { e.preventDefault(); const t = document.getElementById(k); t && t.scrollIntoView({ behavior: "smooth" }); }
   else if (k === "") e.preventDefault();
 });
@@ -577,7 +601,7 @@ addEventListener("keydown", e => { if (e.key === "Escape") { $$(".modal:not([hid
 /* ---------- botón Menú (celular): redondo con anillo de avance ---------- */
 (() => {
   const b = $(".rbtn"), m = $("#fmenu"); if (!b || !m) return;
-  const set = o => { m.hidden = !o; b.setAttribute("aria-expanded", o); b.setAttribute("aria-label", o ? "Cerrar menú" : "Abrir menú"); b.classList.toggle("on", o); document.documentElement.classList.toggle("fm-open", o); };
+  const set = o => { m.hidden = !o; b.setAttribute("aria-expanded", o); b.setAttribute("aria-label", o ? "Cerrar menú" : "Abrir menú"); b.classList.toggle("on", o); document.documentElement.classList.toggle("fm-open", o); if (o) { const x = m.querySelector(".fm-x"); x && x.focus({ preventScroll: true }); } else if (m.contains(document.activeElement)) b.focus({ preventScroll: true }); };
   b.addEventListener("click", () => set(m.hidden));
   m.addEventListener("click", e => { if (e.target.closest("a,button")) set(false); });
   addEventListener("keydown", e => { if (e.key === "Escape" && !m.hidden) set(false); });
@@ -631,5 +655,7 @@ async function cargar() {
   } catch (e) { console.warn("No se pudo leer Supabase; se muestra la última copia.", e); clearTimeout(espera); if (!listo) pintar(respaldo()); }
 }
 K.forEach(id => { const v = document.getElementById(id); if (v) v.hidden = id !== (K.includes(location.hash.slice(1)) ? location.hash.slice(1) : "inicio"); });
+document.addEventListener("mouseover", e => { $$(".nav .ni.off").forEach(n => { if (!n.contains(e.target)) n.classList.remove("off"); }); }); // al sacar el mouse se puede volver a abrir el submenú
 cargar();
 })();
+
