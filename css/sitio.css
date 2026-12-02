@@ -137,9 +137,9 @@ main{min-height:100vh}
 @media(prefers-reduced-motion:reduce){.hero-ph img,.hero h1 .l>span{animation:none}}
 
 /* franja que se mueve */
-.ribbon{background:none;border:0;padding:14px 0;overflow:hidden}
-.mq{display:flex;align-items:center;gap:clamp(28px,3vw,48px);width:max-content;white-space:nowrap;font:400 clamp(18px,1.7vw,28px)/1 var(--fa);letter-spacing:.08em;text-transform:uppercase;animation:mq 34s linear infinite}
-.mq i{display:none}
+.ribbon{background:#0a0a0a;border-top:2px solid var(--red);border-bottom:2px solid var(--red);padding:12px 0;overflow:hidden}
+.mq{display:flex;align-items:center;gap:24px;width:max-content;white-space:nowrap;font:400 clamp(18px,1.7vw,28px)/1 var(--fa);letter-spacing:.08em;text-transform:uppercase;animation:mq 34s linear infinite}
+.mq i{display:block;width:8px;height:8px;background:var(--red);transform:rotate(45deg);flex:none}
 @keyframes mq{to{transform:translate3d(-50%,0,0)}}
 @media(prefers-reduced-motion:reduce){.mq{animation:none}}
 
@@ -788,11 +788,7 @@ html.lenis{scroll-behavior:auto!important}
 .fx-cur span{position:absolute;left:30px;top:24px;padding:4px 10px;background:#ff1f1f;color:#fff;font:700 11px "Manrope",sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:0;transform:scale(.6);transform-origin:left top;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}
 .fx-cur.on{opacity:1}.fx-cur.mano .c-flecha{opacity:0;transform:scale(.6)}.fx-cur.mano .c-mano{opacity:1;transform:none}
 .fx-cur.ver span{opacity:1;transform:none}.fx-cur.click svg{transform:scale(.82)}
-@media (hover:hover) and (pointer:fine){
-  html.fx-on:not(.fx-modal) .fx-cur{display:block}
-  html.fx-on:not(.fx-modal),html.fx-on:not(.fx-modal) *{cursor:none!important}
-  html.fx-on:not(.fx-modal) input,html.fx-on:not(.fx-modal) textarea{cursor:text!important}
-}
+.fx-cur{display:none!important} /* puntero normal del sistema */
 
 /* títulos: cada uno entra con un efecto distinto */
 .fx-pw{display:inline-block;white-space:nowrap}
