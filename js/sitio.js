@@ -600,7 +600,14 @@ addEventListener("keydown", e => { if (e.key === "Escape") { $$(".modal:not([hid
 
 /* ---------- botón Menú (celular): redondo con anillo de avance ---------- */
 (() => {
-  const b = $(".rbtn"), m = $("#fmenu"); if (!b || !m) return;
+  const b = $(".rbtn"); let m = $("#fmenu"); if (!b || !m) return;
+  if (!m.querySelector(".fm-top")) {                       // index.html viejo en caché: se arma el panel nuevo aquí
+    const CH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+    const S = [["inicio", "Inicio"], ["clases", "Clases"], ["horarios", "Horarios"], ["equipo", "Equipo"], ["nosotros", "Nosotros"], ["contacto", "Contacto"]];
+    m.innerHTML = `<button class="fm-scrim" type="button" tabindex="-1" aria-label="Cerrar menú"></button><div class="fm-in"><div class="fm-top"><div class="fm-tt"><b>Team K-1</b><span>Academy · Poza Rica</span></div><button class="fm-x" type="button" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>`
+      + `<div class="fm-ls">${S.map(([k, t]) => `<a href="#${k}" data-k="${k}">${t}${CH}</a>`).join("")}<a href="#wfn" data-k="wfn" class="fm-wfn"><span>WFN<i><img src="img/wfn-logo.png" alt=""></i></span>${CH}</a></div>`
+      + `<div class="fm-act"><a class="btn fm-wa" href="#" target="_blank" rel="noopener">WhatsApp</a><a class="fm-map" href="#" target="_blank" rel="noopener">Cómo llegar</a></div></div>`;
+  }
   const set = o => { m.hidden = !o; b.setAttribute("aria-expanded", o); b.setAttribute("aria-label", o ? "Cerrar menú" : "Abrir menú"); b.classList.toggle("on", o); document.documentElement.classList.toggle("fm-open", o); if (o) { const x = m.querySelector(".fm-x"); x && x.focus({ preventScroll: true }); } else if (m.contains(document.activeElement)) b.focus({ preventScroll: true }); };
   b.addEventListener("click", () => set(m.hidden));
   m.addEventListener("click", e => { if (e.target.closest("a,button")) set(false); });
