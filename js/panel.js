@@ -59,7 +59,7 @@ const SCHEMA = [
      { t: "row", fields: [T("inicio.seminario.etiqueta", "Etiqueta (opcional)", { ph: "Promoción" }), T("inicio.seminario.titulo", "Título (opcional)", { ph: "Inscripción gratis en diciembre" })] },
      T("inicio.seminario.fecha", "Fecha o vigencia (opcional)", { ph: "Válido hasta el 31 de diciembre" }), A("inicio.seminario.texto", "Descripción (opcional)"),
      I("inicio.seminario.foto", "Foto o cartel", { folder: "promociones", help: "Se ve completa, sin recortar. Si también subes video, esta foto se muestra mientras carga." }),
-     { t: "video", k: "inicio.seminario.video", l: "Video (opcional)", help: "Si subes un video se muestra en lugar de la foto. Empieza sin sonido y tiene un botón para activarlo. Usa MP4 corto." },
+     { t: "video", k: "inicio.seminario.video", l: "Video (opcional)", help: "Súbelo desde el celular o pega el enlace de YouTube, Facebook, Instagram, TikTok, Google Drive o Vimeo. Se muestra en lugar de la foto." },
      T("inicio.seminario.boton", "Texto del botón (opcional)", { ph: "Quiero información", help: "El botón abre WhatsApp. Déjalo vacío si no quieres botón." }) ] },
    { l: "Franja que se mueve", fields: [ Ls("inicio.franja", "Palabras", "text", { add: "Agregar palabra" }) ] },
    { l: "Disciplinas en Inicio", fields: [ { t: "help", l: "Las fotos y nombres salen de la pestaña Clases." }, { t: "row", fields: [T("inicio.disciplinas_eyebrow", "Etiqueta chica"), T("inicio.disciplinas_titulo", "Título")] } ] },
@@ -241,9 +241,9 @@ function field(f, base) {
     case "range": { const v = get(DRAFT, p); const val = typeof v === "number" ? v : f.def;
       return `<label class="f">${esc(f.l)} <output style="color:var(--ink);font-weight:800">${val}${f.unit || ""}</output><input type="range" data-p="${p}" data-num="1" data-unit="${f.unit || ""}" min="${f.min}" max="${f.max}" step="${f.step}" value="${val}"></label>`; }
     case "video": { const v = get(DRAFT, p) || "";
-      return `<div class="f"><span style="font-weight:700;font-size:13px;color:var(--ink)">${esc(f.l)}</span>${v ? `<video src="${esc(v)}" muted loop playsinline controls style="width:100%;max-width:360px;aspect-ratio:16/9;background:#000;filter:grayscale(1)"></video>` : ""}
+      return `<div class="f"><span style="font-weight:700;font-size:13px;color:var(--ink)">${esc(f.l)}</span>${v ? (/<iframe|^https:\/\/(www\.|m\.|web\.|player\.)?(youtube\.com|youtube-nocookie\.com|youtu\.be|facebook\.com|fb\.watch|instagram\.com|tiktok\.com|vm\.tiktok\.com|drive\.google\.com|vimeo\.com)/i.test(v) ? `<p class="help" style="margin:4px 0">Enlace de video guardado. Se verá en la página con el reproductor de esa red social.</p>` : `<video src="${esc(v)}" muted loop playsinline controls style="width:100%;max-width:360px;aspect-ratio:16/9;background:#000${p === "nosotros.video" ? ";filter:grayscale(1)" : ""}"></video>`) : ""}
         <div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><label class="btn sm">${v ? "Cambiar video" : "Subir video"}<input type="file" accept="video/mp4,video/webm,video/quicktime" data-video="${p}" style="display:none"></label>${v ? `<button type="button" class="btn sm del" data-clear="${p}">Quitar</button>` : ""}</div>
-        <input type="text" data-p="${p}" value="${esc(v)}" placeholder="O pega aquí el enlace del video (https://… o img/video.mp4)">${help}</div>`; }
+        <input type="text" data-p="${p}" value="${esc(v)}" placeholder="O pega aquí el enlace o el código «Insertar» del video">${help}</div>`; }
     case "tohist": return `<button type="button" class="btn" data-tohist="1" style="justify-self:start">Pasar «Combates WFN» al historial</button>`;
     case "reset": return `<button type="button" class="btn del" data-resettema="1" style="justify-self:start">Regresar a los colores originales</button>`;
     case "group": return `<div class="item ${f.cls || ""}" style="border-left-color:${f.cls ? "" : "var(--line)"}"><div class="item-h"><b>${esc(f.l)}</b></div>${f.fields.map(x => field(x, p)).join("")}</div>`;

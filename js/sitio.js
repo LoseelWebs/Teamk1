@@ -70,8 +70,10 @@ function render(c) {
   /* ----- Inicio: seminario, tarjetas, disciplinas, bloque, WFN, novedades ----- */
   const sm = i.seminario || {};
   /* Promoción en Inicio: foto, cartel o video (con o sin texto), justo debajo de la portada */
-  const smF = safeUrl(sm.foto), smV = safeUrl(sm.video), smTxt = sm.titulo || sm.texto || sm.fecha;
-  const smMedia = smV ? `<div class="pr-m"><video autoplay muted loop playsinline preload="metadata"${smF ? ` poster="${esc(abs(smF))}"` : ""} src="${esc(abs(smV))}"></video><button type="button" class="pr-snd" aria-label="Activar sonido" aria-pressed="false"><span>Activar sonido</span></button></div>`
+  const smF = safeUrl(sm.foto), smEmb = videoEmbed(sm.video), smV = smEmb ? "x" : safeUrl(sm.video), smTxt = sm.titulo || sm.texto || sm.fecha;
+  const smMedia = smEmb ? `<div class="pr-m pr-e${smEmb.v ? " vert" : ""}"><iframe src="${esc(smEmb.src)}" title="${esc(sm.titulo || "Video de la promoción")}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
+    : smV && !/\.(mp4|webm|mov|m4v)(\?|#|$)|\/storage\/v1\/object\/|^img\//i.test(smV) ? `<div class="pr-m pr-l">${smF ? `<img src="${esc(abs(smF))}" alt="" loading="lazy">` : ""}<a class="btn red" href="${esc(smV)}" target="_blank" rel="noopener">Ver video</a></div>`
+    : smV ? `<div class="pr-m"><video autoplay muted loop playsinline preload="metadata"${smF ? ` poster="${esc(abs(smF))}"` : ""} src="${esc(abs(smV))}"></video><button type="button" class="pr-snd" aria-label="Activar sonido" aria-pressed="false"><span>Activar sonido</span></button></div>`
     : smF ? `<div class="pr-m"><img src="${esc(abs(smF))}" alt="${esc(sm.titulo || sm.etiqueta || "Promoción")}" loading="lazy"></div>` : "";
   const smBtn = sm.boton ? `<div class="row"><a class="btn red" href="${esc(waTxt("Hola, vi en la página: " + (sm.titulo || sm.etiqueta || "la promoción") + ". Quiero más información."))}" target="_blank" rel="noopener">${ICW}${esc(sm.boton)}</a></div>` : "";
   const semi = sm.activo && (smMedia || smTxt) ? `<section class="sec promo-sec"><div class="w"><article class="promo${smTxt || smBtn ? "" : " solo"}${smMedia ? "" : " sinm"}"${rv("up")}>${smMedia}
@@ -426,6 +428,31 @@ function hoy() {
   $$("[data-today-l]").forEach(e => e.textContent = cur ? "En clase ahora" : sig ? "Siguiente clase hoy" : (t0.etiqueta || "Hoy"));
   $$("[data-today-n]").forEach(e => e.textContent = q ? q.nombre : (t0.titulo || ""));
   $$("[data-today-h]").forEach(e => e.textContent = q ? rango(q) : (t0.texto || ""));
+}
+
+/* ---------- enlaces de video (YouTube, Facebook, Instagram, TikTok, Drive, Vimeo) ---------- */
+function videoEmbed(u) {
+  u = String(u || "").trim();
+  let m;
+  /* también acepta el código «Insertar» (<iframe src="…">) de Facebook, YouTube, etc. */
+  if ((m = /<iframe[^>]*\ssrc=["']([^"']+)["']/i.exec(u))) u = m[1].replace(/&amp;/g, "&");
+  if (!/^https:\/\//i.test(u)) return null;
+  if ((m = /^https:\/\/(?:www\.|web\.|m\.)?facebook\.com\/plugins\/(?:video|post)\.php\?[^"' ]*?href=([^&"' ]+)/i.exec(u))) { try { u = decodeURIComponent(m[1]); } catch (e) {} }
+  if ((m = /^https:\/\/(?:www\.)?(?:youtube(?:-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/|www\.tiktok\.com\/(?:player|embed)\/|drive\.google\.com\/file\/d\/[^/]+\/preview|www\.instagram\.com\/(?:reel|p)\/[^/]+\/embed)/i.exec(u)))
+    return { src: u, v: /tiktok|instagram|shorts/i.test(u) };
+  if ((m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i.exec(u)))
+    return { src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1`, v: /shorts\//i.test(u) };
+  if (/(facebook|fb)\.(com|watch)\//i.test(u))
+    return { src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false&locale=es_LA`, v: /\/reel\//i.test(u) };
+  if ((m = /instagram\.com\/(?:[^/]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i.exec(u)))
+    return { src: `https://www.instagram.com/reel/${m[1]}/embed/`, v: true };
+  if ((m = /tiktok\.com\/.*\/video\/(\d+)/i.exec(u)))
+    return { src: `https://www.tiktok.com/player/v1/${m[1]}?rel=0`, v: true };
+  if ((m = /drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]+)/i.exec(u)))
+    return { src: `https://drive.google.com/file/d/${m[1]}/preview`, v: false };
+  if ((m = /vimeo\.com\/(?:video\/)?(\d+)/i.exec(u)))
+    return { src: `https://player.vimeo.com/video/${m[1]}`, v: false };
+  return null;
 }
 
 /* ---------- publicaciones sueltas de Facebook o Instagram ---------- */
