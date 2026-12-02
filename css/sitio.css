@@ -143,12 +143,15 @@ main{min-height:100vh}
 .pr-m{position:relative;display:flex;align-items:center;justify-content:center;background:#000;min-height:260px}
 .pr-m img,.pr-m video{display:block;width:100%;height:auto;max-height:min(78vh,680px);object-fit:contain}
 .promo.solo .pr-m img,.promo.solo .pr-m video{max-height:min(82vh,760px)}
+.pr-e{min-height:0;padding:0}.pr-e iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.pr-e.vert{padding:clamp(12px,2vw,24px) 0}.pr-e.vert iframe{width:auto;height:min(78vh,680px);aspect-ratio:9/16;max-width:100%}
+.pr-l{flex-direction:column;gap:16px;padding:24px}.pr-l img{max-height:min(60vh,520px)}
 .pr-t{display:grid;gap:14px;align-content:center;padding:clamp(24px,4vw,56px)}
 .pr-t .h2{font-size:clamp(34px,3.6vw,56px)}
 .pr-snd{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:8px;padding:9px 14px;border:0;border-radius:99px;background:rgba(0,0,0,.65);color:#fff;font:600 13px var(--fb);cursor:pointer;backdrop-filter:blur(6px)}
 .pr-snd::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9H4zm12.5 3l2.5-2.5L17.5 8 15 10.5 12.5 8 11 9.5l2.5 2.5L11 14.5l1.5 1.5 2.5-2.5 2.5 2.5 1.5-1.5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9H4zm12.5 3l2.5-2.5L17.5 8 15 10.5 12.5 8 11 9.5l2.5 2.5L11 14.5l1.5 1.5 2.5-2.5 2.5 2.5 1.5-1.5z'/%3E%3C/svg%3E") center/contain no-repeat}
 .pr-snd[aria-pressed=true]{background:var(--red)}
-@media(max-width:767px){.promo{grid-template-columns:1fr}.pr-m{min-height:200px}.pr-snd span{font-size:12px}}
+@media(max-width:767px){.pr-e.vert iframe{height:min(66vh,560px)}.promo{grid-template-columns:1fr}.pr-m{min-height:200px}.pr-snd span{font-size:12px}}
 /* texto sobre foto: seminario, disciplinas, visión, contacto */
 .ov{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;min-height:clamp(380px,46vw,560px);background:#111}
 .ov>.ph{position:absolute;inset:0;border:0;z-index:-2;filter:grayscale(.5) brightness(.55) contrast(1.15);transition:transform 1.2s var(--ease)}
