@@ -256,7 +256,7 @@ function renderWfn() {
     return ["Gana " + (w.apellido || w.nombre || (g === "rojo" ? "esquina roja" : "esquina azul"))].concat(det).join(" · "); };
   const metaPar = (R, A) => (meta(R) || meta(A)) ? `<p class="evm"><span>${meta(R) || "&nbsp;"}</span><span>${meta(A) || "&nbsp;"}</span></p>` : "";
   /* cartel con imágenes: los datos ya vienen en la imagen; solo se agrega el resultado cuando se marca en el panel */
-  const fzDatos = (x, R, A) => { const rs = resTxt(x, R, A); return rs ? `<div class="fz-d"><em>${esc(rs)}</em></div>` : ""; };
+  const fzDatos = () => ""; // sin recuadro rojo de resultado debajo de la estelar y la coestelar
   /* main event con letras en el recuadro */
   const words = (c.fondo || []).filter(Boolean).length ? c.fondo.filter(Boolean) : DEF_WORDS;
   /* cada fila = dos mitades idénticas, así la animación (-50%) da la vuelta sin huecos ni saltos */
@@ -379,7 +379,7 @@ function renderWfn() {
 function pill(html) {
   let h = document.getElementById("wpill");
   if (!h) { h = document.createElement("div"); h.id = "wpill"; document.body.appendChild(h); }
-  h.innerHTML = html;
+  h.innerHTML = ""; // botón flotante de boletos desactivado
 }
 
 /* fechas */
