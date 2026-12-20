@@ -204,6 +204,7 @@ function render(c) {
   /* ----- WFN ----- */
   renderWfn();
   navSubs(c, L);
+  hxVer(0);
 
   /* ----- Competencias (cajón) y WKU ----- */
   const cp = c.competencias || {}, wku = cp.wku || {}, wfn = cp.wfn || {};
@@ -337,11 +338,25 @@ function renderWfn() {
     return `<div class="res"><div class="rm"><b>${esc(top)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>${fighter(R, g === "rojo")}<div class="rd">${esc(x.div || "")}${x.titulo ? `<em>${esc(x.titulo)}</em>` : ""}</div>${fighter(A, g === "azul", true)}</div>`; };
   const grupo = (t, ps) => ps.length ? `<div class="rg"><p class="rg-t">${esc(t)}</p>${ps.map(res).join("")}</div>` : "";
   const verHist = !liga.ocultar_ediciones;
+  /* ediciones anteriores · estilo ficha por pelea (ESPN): ganador a la izquierda, resultado al centro */
+  const hxAv = p => `<span class="hx-av"${safeUrl(p.foto) ? ` style="background-image:url('${esc(safeUrl(p.foto))}')"` : ""}></span>`;
+  const hxPelea = (x, est) => { const R = lado(x, "rojo"), A = lado(x, "azul"), g = x.ganador, emp = g === "empate", nc = g === "nc";
+    const [W, L] = g === "azul" ? [A, R] : [R, A], hay = g === "rojo" || g === "azul";
+    const met = String(x.metodo || "").trim(), corto = emp ? "Empate" : nc ? "NC" : (metCorto(met) || (hay ? "Final" : "—"));
+    const vic = hay ? `Victoria${met ? " por " + met : ""}` : emp ? "Empate" : nc ? "Sin resultado" : "";
+    const rt = [x.round ? "R" + String(x.round).replace(/^r/i, "") : "", x.tiempo].filter(Boolean).join(" · ");
+    const tag = [x.div, x.titulo, est ? "Pelea estelar" : ""].filter(Boolean).join(" · ");
+    const pp = (p, lado2, gano) => `<div class="hx-p${lado2}${gano ? " win" : ""}${hay && !gano ? " lo" : ""}">${lado2 ? "" : hxAv(p)}<div class="hx-n"><b>${esc(p.n || "Por anunciar")}</b>${p.rec ? `<small class="rc">${esc(p.rec)}</small>` : ""}${(gano || emp || nc) && vic ? `<small class="vr${hay ? "" : " e"}">${esc(vic)}</small>` : ""}</div>${lado2 ? hxAv(p) : ""}</div>`;
+    return `<div class="hx-f">${tag ? `<div class="hx-t">${esc(tag)}</div>` : ""}<div class="hx-l">${pp(W, "", hay)}<div class="hx-m"><span>Final</span><b>${esc(corto)}</b>${rt ? `<em>${esc(rt)}</em>` : ""}</div>${pp(L, " r", false)}</div></div>`; };
+  const hxGrupo = (t, ps, conEst) => ps.length ? `<p class="hx-g">${esc(t)}</p>${ps.map((p, i) => hxPelea(p, conEst && i === 0)).join("")}` : "";
   const hist = !verHist ? "" : `<section class="wsec" id="w-hist"><div class="sh"${rv()}><div><span class="eb">Resultados</span><h2 class="h2">Ediciones anteriores</h2></div></div>
-    ${eds.length ? `<div class="hist">${eds.map((x, j) => { const ps = x.peleas || []; const ed = String(x.edicion || "").replace(/^wfn\s*/i, "");
-      const pri = ps.filter(p => p.seccion !== "preliminar"), pre = ps.filter(p => p.seccion === "preliminar");
-      return `<details class="ed"${j === 0 ? " open" : ""}${rv("rl", Math.min(j, 4) * .06)}><summary><span class="ed-n">${esc(ed || "—")}</span><span class="ed-i"><b>${esc(x.titulo || "WFN " + ed)}</b><span>${[fechaTxt(x.fecha), x.lugar].filter(Boolean).map(esc).join(" · ")}</span></span><span class="ed-k">${ps.length ? ps.length + (ps.length === 1 ? " pelea" : " peleas") : ""}</span><span class="ed-c">${DOWN}</span></summary>
-      <div class="ed-b">${safeUrl(x.foto) ? `<img src="${esc(safeUrl(x.foto))}" alt="Cartel de ${esc(x.titulo || "WFN " + ed)}" loading="lazy">` : ""}${ps.length ? grupo("Cartelera principal", pri) + grupo("Cartelera preliminar", pre) : '<p class="hist-e">Sin peleas registradas.</p>'}</div></details>`; }).join("")}</div>`
+    ${eds.length ? `<div class="hx"${rv()}><div class="hx-h"><label class="hx-s"><span class="sr">Elige la edición</span><select class="hx-sel" aria-controls="hx-ps">${eds.map((x, j) => { const ed = String(x.edicion || "").replace(/^wfn\s*/i, "");
+        return `<option value="${j}">${esc(x.titulo || "WFN " + (ed || "—"))}${fechaTxt(x.fecha) ? " · " + esc(fechaTxt(x.fecha)) : ""}</option>`; }).join("")}</select></label><span class="hx-i" id="hx-i"></span></div>
+      <div id="hx-ps">${eds.map((x, j) => { const ps = x.peleas || [], ed = String(x.edicion || "").replace(/^wfn\s*/i, "");
+        const pri = ps.filter(p => p.seccion !== "preliminar"), pre = ps.filter(p => p.seccion === "preliminar");
+        const info = [x.lugar, ps.length ? ps.length + (ps.length === 1 ? " pelea" : " peleas") : ""].filter(Boolean).join(" · ");
+        return `<div class="hx-e" data-hx="${j}" data-info="${esc(info)}"${j ? " hidden" : ""}>${safeUrl(x.foto) ? `<a class="hx-c" href="${esc(safeUrl(x.foto))}" target="_blank" rel="noopener">Ver el cartel de ${esc(x.titulo || "WFN " + ed)}</a>` : ""}
+          ${ps.length ? hxGrupo("Cartelera principal", pri, true) + hxGrupo("Cartelera preliminar", pre, !pri.length) : '<p class="hist-e">Sin peleas registradas.</p>'}</div>`; }).join("")}</div></div>`
       : `<p class="hist-e">Aquí aparecerán los resultados de cada edición cuando se agreguen desde el panel.</p>`}</section>`;
 
   /* la liga: información fija debajo de los patrocinadores */
@@ -662,6 +677,8 @@ async function cargar() {
   } catch (e) { console.warn("No se pudo leer Supabase; se muestra la última copia.", e); clearTimeout(espera); if (!listo) pintar(respaldo()); }
 }
 K.forEach(id => { const v = document.getElementById(id); if (v) v.hidden = id !== (K.includes(location.hash.slice(1)) ? location.hash.slice(1) : "inicio"); });
+function hxVer(j) { const ps = $$("#hx-ps .hx-e"); if (!ps.length) return; let on = null; ps.forEach(e => { const v = e.dataset.hx === String(j); e.hidden = !v; if (v) on = e; }); const i = $("#hx-i"); if (i && on) i.textContent = on.dataset.info || ""; }
+document.addEventListener("change", e => { if (e.target.matches && e.target.matches(".hx-sel")) hxVer(e.target.value); });
 document.addEventListener("mouseover", e => { $$(".nav .ni.off").forEach(n => { if (!n.contains(e.target)) n.classList.remove("off"); }); }); // al sacar el mouse se puede volver a abrir el submenú
 cargar();
 })();
